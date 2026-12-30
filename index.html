@@ -414,6 +414,7 @@ function askMic(){
   setTimeout(function(){ if(micState==='asking') micState='denied'; },7000);
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
   .then(function(stream){
+    if(tBlow>=0){ stream.getTracks().forEach(function(tr){tr.stop();}); return; } /* 已点跳过后迟到的授权直接停流，不亮指示灯 */
     micStream=stream;
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC){ micState='denied'; return; }
@@ -465,15 +466,7 @@ function checkBreath(now){
 }
 canvas.addEventListener('pointerdown',function(){
   if(clock.t<T_FLAME || tBlow>=0) return;
-  if(micState==='denied'){ extinguish(); return; }
-  if(micState==='suspended'&&audioCtx){
-    audioCtx.resume();
-    setTimeout(function(){
-      if(tBlow>=0) return;
-      if(audioCtx.state==='suspended') extinguish(); /* 恢复不了就直接熄，不卡死 */
-      else micState='on';
-    },350);
-  }
+  extinguish(); /* 保底：火焰出来后点屏幕就跳过吹蜡烛，麦克风授没授权都一样 */
 });
 var ribbonCanvas=document.getElementById('ribbonCanvas');
 var momEl=document.getElementById('momImg');
