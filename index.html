@@ -40,7 +40,7 @@
     -webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%, #000 48%, transparent 88%);
     mask-image:radial-gradient(ellipse 74% 74% at 50% 50%, #000 48%, transparent 88%); }
   #momRef img { width:100%; height:100%; object-fit:cover; display:block; }
-.bowImg{position:fixed;top:48.2%;width:min(31vw,260px);transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:3;mix-blend-mode:screen;}</style>
+.bowImg{position:fixed;top:48.2%;width:min(31vw,260px);transform:translate(-50.5%,-32.5%);transform-origin:50.5% 32.5%;opacity:0;pointer-events:none;z-index:3;mix-blend-mode:screen;}</style>
 </head>
 <body>
 <canvas id="stage" aria-label="许女士生日快乐"></canvas>
@@ -895,19 +895,24 @@ function frame(nowMs){
   momEl.style.opacity=momOp.toFixed(3);
   var momFade=clamp(t/1.2,0,1)*(t<T_SCATTER?1:Math.max(0,1-(t-T_SCATTER)/D_SCATTER));
   momRefEl.style.opacity=(0.07*momFade).toFixed(3);
-  var bowOp=tBlow>=0?clamp((t-tBlow-3.0)/0.6,0,1):0; var bowBob=-Math.sin(t*0.9)*0.043*S;
-  document.querySelectorAll('.bowImg').forEach(function(e,bi){
-    var op=bowOp, left=[17,50,83][bi], sc=1, topOff=0;
+  var bowOp=tBlow>=0?clamp((t-tBlow-3.0)/0.6,0,1):0;
+  var bowBobY=Math.sin(t*0.9)*0.045; /* 与礼盒粒子同一浮动量 */
+  bowImgs.forEach(function(e,bi){
+    var op=bowOp, sc=1;
+    var cx=(bi-1)*boxSpacing, cy=0.52*boxScale+bowBobY; /* 盖顶中心世界坐标 */
     if(selBox>=0){ var ts2=t-selT;
       if(bi===selBox){ var uM2=easeIO(ts2/1.4);
-        left=lerp(left,50,uM2); sc=lerp(1,1.85,uM2);
-        topOff=lerp(0,-H*0.012,uM2);
+        var bsc=lerp(boxScale,boxScale*1.85,uM2);
+        cx=lerp(cx,0,uM2); cy=0.52*bsc+bowBobY-0.15*uM2;
+        sc=lerp(1,1.85,uM2);
         op*=1-clamp((ts2-1.8)/0.6,0,1);
       } else op*=1-clamp(ts2/0.8,0,1);
     }
-    e.style.left=left+'%';
+    project(cx,cy,0,rotY,proj); /* 结心对准盖面礼带十字交叉处（盖顶中心投影），宽屏不再偏移 */
+    e.style.left=proj[0].toFixed(1)+'px';
+    e.style.top=proj[1].toFixed(1)+'px';
     e.style.opacity=op.toFixed(3);
-    e.style.transform='translate(-50%,calc(-50% + '+(bowBob+topOff).toFixed(1)+'px)) scale('+sc.toFixed(3)+')';
+    e.style.transform='translate(-50.5%,-32.5%) scale('+sc.toFixed(3)+')';
   });
 }
 requestAnimationFrame(frame);
