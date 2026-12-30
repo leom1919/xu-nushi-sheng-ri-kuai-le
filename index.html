@@ -977,11 +977,7 @@ function frame(nowMs){
       inkEl.style.transform='translate(-50%,-50%) scale('+lerp(0.12,0.9,uInk).toFixed(3)+') rotate('+lerp(0,14,uInk).toFixed(1)+'deg)';
     } else inkEl.style.opacity='0';
     if(tsO<7.95) dropEl.style.opacity='0';
-    var uRip=clamp((tsO-9.15)/1.05,0,1);
-    if(uRip>0&&uRip<1){
-      rippleEl.style.opacity=(0.75*(1-uRip)).toFixed(3);
-      rippleEl.style.transform='scale('+(0.25+uRip*2.6).toFixed(3)+','+((0.25+uRip*2.6)*0.42).toFixed(3)+')';
-    } else rippleEl.style.opacity='0';
+    rippleEl.style.opacity='0';
     /* 水墨晕开后变成立体坐姿人物，再按真实运动轨迹连续起身站立正面面向观众 */
     var uFig=easeIO((tsO-9.85)/1.1);
     if(uFig>0){
