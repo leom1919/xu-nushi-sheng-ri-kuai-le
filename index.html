@@ -749,17 +749,21 @@ function drawPalmBoxes(tsO){
       if(va<3.4){
         var r2=figAnimEl.getBoundingClientRect();
         var vw=r2.width*0.30, vh=vw*1.25, vx=r2.left+r2.width/2-vw/2, vy=r2.top+r2.height*0.40;
-        var cu=Math.min(1,Math.max(0,(va-0.7)/1.6)), ce=1-Math.pow(1-cu,3); var burst=Math.min(1,va/0.7);
+        var cu=Math.min(1,Math.max(0,(va-0.9)/1.5)), ce=1-Math.pow(1-cu,3); var burst=Math.min(1,va/0.9);
         var fade=va>2.3?Math.max(0,1-(va-2.3)/0.7):1;
         ctx.save();
         for(var k=0;k<VASE_PTS.length;k++){
           var pt=VASE_PTS[k];
-          var sx=c.x+Math.sin(k*12.9898)*c.sz*(0.5+1.6*burst), sy=c.y+Math.cos(k*78.233)*c.sz*(0.5+1.6*burst)-burst*14;
+          var th2=Math.abs(Math.sin(k*127.1)*43758.5)%1*6.283, ph2=Math.acos(2*(Math.abs(Math.sin(k*311.7)*12543.2)%1)-1), spd2=(0.2+(Math.abs(Math.sin(k*74.7)*9876.5)%1)*1.1)*c.sz*2.0;
+          var drag2=(1-Math.exp(-Math.min(va,0.9)*2.0))/2.0;
+          var sx=c.x+Math.sin(ph2)*Math.cos(th2)*spd2*drag2*1.15, sy=c.y+Math.cos(ph2)*spd2*drag2*1.15+Math.min(va,0.9)*Math.min(va,0.9)*c.sz*0.5;
           var tx=vx+pt[0]*vw, ty=vy+pt[1]*vh;
           var mx=(sx+tx)/2+Math.sin(k*3.7)*30, my=Math.min(sy,ty)-40-Math.abs(Math.sin(k*5.3))*50;
           var q0=(1-ce)*(1-ce),q1=2*(1-ce)*ce,q2=ce*ce;
           var px2=q0*sx+q1*mx+q2*tx, py2=q0*sy+q1*my+q2*ty;
-          ctx.fillStyle='rgba('+pt[2]+','+pt[3]+','+pt[4]+','+(fade*(0.35+0.65*ce))+')';
+          var gr=255,gg=200,gb=96;
+          var cr=Math.round(gr+(pt[2]-gr)*ce),cg=Math.round(gg+(pt[3]-gg)*ce),cb=Math.round(gb+(pt[4]-gb)*ce);
+          ctx.fillStyle='rgba('+cr+','+cg+','+cb+','+(fade*(0.5+0.5*ce))+')';
           ctx.beginPath();ctx.arc(px2,py2,0.8+1.1*ce,0,6.29);ctx.fill();
         }
         ctx.restore();
