@@ -727,6 +727,7 @@ function drawPalmBoxes(tsO){
     var c=centers[i];
     if(palmScatter[i]){
       var age=(performance.now()-palmScatter[i])/1000;
+      if(age<0){drawMiniBox(ctx,c.x,c.y+Math.sin(tsO*2.2+i*1.7)*3,c.sz,1,tsO);continue;}
       if(age<2.0){
         ctx.save();ctx.globalCompositeOperation='lighter';
         for(var k=0;k<650;k++){
@@ -745,7 +746,7 @@ function drawPalmBoxes(tsO){
       continue;
     }
     if(vaseT&&i===vaseFrom){
-      var va=(performance.now()-vaseT)/1000-0.9; if(va<0){drawMiniBox(ctx,c.x,c.y+Math.sin(tsO*2.2+i*1.7)*3,c.sz,1,tsO);continue;}
+      var va=(performance.now()-vaseT)/1000;
       if(va<3.4){
         var r2=figAnimEl.getBoundingClientRect();
         var vw=r2.width*0.30, vh=vw*1.25, vx=r2.left+r2.width/2-vw/2, vy=r2.top+r2.height*0.40;
@@ -781,7 +782,7 @@ addEventListener('pointerdown',function(ev){
   var centers=palmBoxCenters();
   for(var i=0;i<2;i++){if(palmGone[i])continue;var c=centers[i];
     if(Math.abs(ev.clientX-c.x)<c.sz*1.15&&Math.abs(ev.clientY-c.y)<c.sz*1.15){
-      palmGone[i]=true;palmScatter[i]=performance.now();if(!vaseT){vaseT=performance.now();vaseFrom=1-i;}return;}}
+      palmGone[i]=true;if(!vaseT){vaseT=performance.now();vaseFrom=i;palmScatter[1-i]=performance.now()+900;}return;}}
 });
 function drawCoatParticles(tsO){
   var W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2);
@@ -1138,7 +1139,7 @@ function frame(nowMs){
     var uFig=easeIO((tsO-9.85)/1.1);
     if(uFig>0){
       var fi=Math.min(335,Math.max(0,Math.floor((tsO-10.0)*24)));
-      if(vaseT){var vAge=(performance.now()-vaseT)/1000; if(vAge>3.05) fi=Math.min(455,336+Math.floor((vAge-3.05)*24));}
+      if(vaseT){var vAge=(performance.now()-vaseT)/1000; if(vAge>2.15) fi=Math.min(455,336+Math.floor((vAge-2.15)*24));}
       if(figSheet.complete&&figSheet.naturalWidth&&fi!==figAnimEl._fi){
         figAnimEl._fi=fi;
         figCtx.clearRect(0,0,256,340);
