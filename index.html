@@ -683,19 +683,14 @@ function drawMiniBox(ctx,cx,cy,sz,alpha,tsO){
       ctx.beginPath();ctx.arc(px,py,1.45+tw*0.9,0,6.29);ctx.fill();
     }
   }
-  // bow loops as particle ellipses
-  for(var b=0;b<2;b++){
-    var bcx=cx+(b?-1:1)*sz*0.20,bcy=y0-sz*0.10,rot=(b?1:-1)*0.5;
-    for(var k=0;k<44;k++){
-      var a=k/44*6.283,ex=Math.cos(a)*sz*0.16,ey=Math.sin(a)*sz*0.09;
-      var px=bcx+ex*Math.cos(rot)-ey*Math.sin(rot)+(rnd()-0.5)*2.2;
-      var py=bcy+ex*Math.sin(rot)+ey*Math.cos(rot)+(rnd()-0.5)*2.2;
-      var tw=0.55+0.45*Math.sin(tsO*3.4+k*0.9+b*2);
-      ctx.fillStyle='rgba(255,'+Math.round(182+40*tw)+',90,'+(alpha*tw)+')';
-      ctx.beginPath();ctx.arc(px,py,1.1+tw*0.75,0,6.29);ctx.fill();
-    }
-  }
   ctx.restore();
+  var bowImg=document.querySelector('.bowImg');
+  if(bowImg&&bowImg.complete&&bowImg.naturalWidth){
+    ctx.save();ctx.globalAlpha=alpha;
+    var bw=sz*1.35,bh=bw*bowImg.naturalHeight/bowImg.naturalWidth;
+    ctx.drawImage(bowImg,cx-bw/2,y0-bh*0.78,bw,bh);
+    ctx.restore();
+  }
 }
 function palmBoxCenters(){
   var r=figAnimEl.getBoundingClientRect();
@@ -707,16 +702,28 @@ function drawPalmBoxes(tsO){
   if(palmCv.width!==innerWidth){palmCv.width=innerWidth;palmCv.height=innerHeight;}
   var ctx=palmCtx;ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,innerWidth,innerHeight);
-  if(tsO<23.4)return;
-  var u=Math.min(1,(tsO-23.4)/0.9),e=1-Math.pow(1-u,3);
+  if(tsO<23.1)return;
+  var u=Math.min(1,(tsO-23.1)/0.9),e=1-Math.pow(1-u,3);
   var centers=palmBoxCenters();
   for(var i=0;i<2;i++){
     var c=centers[i];
     if(palmScatter[i]){
-      var st=(performance.now()-palmScatter[i])/1100;
-      if(st<1){for(var k=0;k<90;k++){var ang=k*2.399,rad=st*c.sz*(0.4+((k*37)%60)/40);
-        ctx.fillStyle='rgba(255,'+(190+((k*13)%50))+',110,'+(1-st)+')';
-        ctx.beginPath();ctx.arc(c.x+Math.cos(ang)*rad,c.y+Math.sin(ang)*rad-st*30,1.8,0,6.29);ctx.fill();}}
+      var st=(performance.now()-palmScatter[i])/2200;
+      if(st<1){
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        for(var k=0;k<160;k++){
+          var ang=(k*2.399)%6.283, spd=0.35+((k*53)%100)/100*1.15;
+          var px=c.x+Math.cos(ang)*spd*c.sz*3.4*st;
+          var py=c.y+Math.sin(ang)*spd*c.sz*3.4*st+st*st*c.sz*1.5;
+          var tw=0.5+0.5*Math.sin(st*22+k*1.7);
+          ctx.fillStyle='rgba(255,'+Math.round(175+60*tw)+','+Math.round(70+70*tw)+','+((1-st)*(0.45+0.55*tw))+')';
+          ctx.beginPath();ctx.arc(px,py,1.6+2.2*(1-st)*tw,0,6.29);ctx.fill();
+          if(k%3===0){var tx=c.x+Math.cos(ang)*spd*c.sz*3.4*Math.max(0,st-0.09),ty=c.y+Math.sin(ang)*spd*c.sz*3.4*Math.max(0,st-0.09)+Math.pow(Math.max(0,st-0.09),2)*c.sz*1.5;
+            ctx.strokeStyle='rgba(255,190,90,'+((1-st)*0.5)+')';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px,py);ctx.stroke();}
+        }
+        ctx.restore();
+      }
       continue;
     }
     if(palmGone[i])continue;
@@ -726,7 +733,7 @@ function drawPalmBoxes(tsO){
 }
 setInterval(function(){if(selT)drawPalmBoxes(clock.t-selT);},33);
 addEventListener('pointerdown',function(ev){
-  if(!selT||(clock.t-selT)<23.4)return;
+  if(!selT||(clock.t-selT)<23.1)return;
   var centers=palmBoxCenters();
   for(var i=0;i<2;i++){if(palmGone[i])continue;var c=centers[i];
     if(Math.abs(ev.clientX-c.x)<c.sz*1.15&&Math.abs(ev.clientY-c.y)<c.sz*1.15){
